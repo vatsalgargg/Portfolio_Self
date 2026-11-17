@@ -26,7 +26,7 @@ FTR Website - Static Cloudflare website with security-conscious request handling
 CTF & Pentesting - TryHackMe top 8%. https://tryhackme.com/p/mrR0bOt
 
 SKILLS
-Python, Java, C, SQL, HTML5, CSS; Kali Linux, OSINT, Computer Networking, Nmap; MySQL, Supabase, Cloudflare D1; Cloudflare Workers, Git, GitHub, Cisco Packet Tracer; Security Research, AI Applications, Prompt Engineering; Problem Solving, Adaptation, Attention to Detail.
+Python, Java, C, SQL, HTML5, CSS; Kali Linux, OSINT, Computer Networking, Nmap; MySQL, Supabase, Cloudflare D1; Cloudflare Workers, Git, GitHub, Cisco Packet Tracer; Security Research, AI Applications, Prompt Engineering; Problem Solving, Adaptability, Attention to Detail.
 
 CERTIFICATIONS
 Certified in Cybersecurity - ISC2
