@@ -109,3 +109,4 @@ footer{text-align:center;padding:65px 40px 25px}.socials{display:flex;justify-co
 .activity-head a{display:inline-block;padding-block:14px;margin-block:-14px}
 }
 @media(min-width:701px) and (max-width:900px){.record{top:-74px}.record span{width:70px;height:70px;font-size:23px}.record-card{padding-top:146px}}
+.art-6{background:#dbe8f4}.art-6 .mockup{background:#f6f8fb;color:#0a1f33}.art-6 .mockup h4{color:#0e3a63}.art-6 .mocksearch b{color:#d9650b}
