@@ -193,7 +193,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   }
 
   // The project screen that follows the camera through Selected work.
-  const screenTex = canvasTexture(1024, 600, (ctx, w, h, title = 'Selected work', sub = '', n = '') => {
+  let caseTextures = [];
+  const screenDraw = (ctx, w, h, title = 'Selected work', sub = '', n = '') => {
     ctx.fillStyle = '#0b0e1a'; ctx.fillRect(0, 0, w, h);
     const g = ctx.createRadialGradient(w * .8, h * .1, 10, w * .8, h * .1, w * .8); g.addColorStop(0, '#2a3a8a66'); g.addColorStop(1, '#0b0e1a00');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -203,7 +204,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     ctx.fillStyle = '#eae9e4'; ctx.font = `600 ${title.length > 18 ? 58 : 74}px ${SANS}`; ctx.fillText(title, 56, 230);
     ctx.fillStyle = '#a8adb7'; ctx.font = `400 34px ${SANS}`; ctx.fillText(sub, 56, 290);
     for (let i = 0; i < 4; i++) { ctx.fillStyle = '#eae9e414'; ctx.fillRect(56 + i * 232, 360, 212, 150); ctx.fillStyle = i === 0 ? '#587bff' : '#eae9e433'; ctx.fillRect(76 + i * 232, 470, 60 + i * 22, 8); }
-  });
+  };
+  const screenTex = canvasTexture(1024, 600, screenDraw);
   const screen = new THREE.Group();
   const frame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 4.6, .22), new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: .4, metalness: .5 }));
   const face = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.22), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false, transparent: true }));
@@ -301,7 +303,14 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   return {
     metresAt: () => Math.max(0, Math.round(heroZ() - camera.position.z)),
     setArea(a) { area = a; chipPts.forEach(c => c.el.classList.toggle('is-lit', c.area === a)); },
-    setCase(i, title, sub) { screenTex.redraw(title, sub, String(i + 1).padStart(2, '0')); },
+    // Draw every case screen once and upload it, so switching cases never stalls a frame.
+    prepareCases(items) {
+      caseTextures = items.map(([title, sub, i]) => { const t = canvasTexture(1024, 600, screenDraw); t.redraw(title, sub, String(i + 1).padStart(2, '0')); renderer.initTexture(t); return t; });
+    },
+    setCase(i, title, sub) {
+      if (caseTextures[i]) { face.material.map = caseTextures[i]; }
+      else screenTex.redraw(title, sub, String(i + 1).padStart(2, '0'));
+    },
     jump() { track = getState().track; },
     // Debug only (?debug): render n frames with a forced GPU sync and report the cost of each.
     benchmark(n = 60) {

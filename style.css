@@ -82,7 +82,8 @@ html[data-tone=dark] .stage{background:radial-gradient(120% 80% at 50% 0%,#1a1d2
 .nav__mark{font-family:var(--font-mono);font-weight:500;font-size:.74rem;letter-spacing:.04em}
 .nav__bar{position:relative;background:var(--bar);color:var(--bar-fg);border-radius:999px;padding:.32rem;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px -16px #08090b99;transition:background-color var(--theme-time) var(--ease-in-out),color var(--theme-time) var(--ease-in-out)}
 .nav__list{display:flex;gap:.15rem}
-.nav__list a{position:relative;display:flex;align-items:center;gap:.45rem;padding:.52rem .85rem;border-radius:999px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--bar-soft);transition:color .3s var(--ease-out),background-color .3s var(--ease-out)}
+.nav__list a{position:relative;display:flex;align-items:center;gap:.45rem;padding:.52rem .85rem;border-radius:999px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--bar-soft);white-space:nowrap;transition:color .3s var(--ease-out),background-color .3s var(--ease-out)}
+@media (max-width:1320px){.nav__list a{padding:.52rem .6rem;letter-spacing:.03em}.nav__list a span{display:none}}
 .nav__list a:hover{color:var(--bar-fg)}
 .nav__list a[aria-current=true]{background:var(--bar-fg);color:var(--bar);}
 html[data-tone=dark] .nav__list a[aria-current=true]{color:#eae9e4}
@@ -322,8 +323,16 @@ main{position:relative;z-index:2}
   .expertise__filter{font-size:.62rem;padding:.45rem .7rem}
   .chip{font-size:.68rem;padding:.32rem .62rem}
 }
-@media (max-height:700px) and (min-width:901px){
-  .case__text{display:none}
+/* Short laptop screens: tighten Selected work so it stays pinned */
+@media (max-height:820px) and (min-width:901px){
+  .work__title{font-size:clamp(2.4rem,8vh,4.2rem);margin-bottom:1rem}
+  .work__cases{padding:1.2rem 1.4rem}
+  .case{gap:.4rem}
+  .case__title{font-size:clamp(1.6rem,5vh,2.6rem)}
+  .case__lead{font-size:.95rem}
+  .case__text{font-size:.85rem;line-height:1.5}
+  .case__stack{margin:.1rem 0 .3rem}
+  .contact__title{font-size:clamp(2.4rem,8vh,4.6rem)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}

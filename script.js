@@ -1,5 +1,6 @@
 // Page behaviour. The 3D world (world.js) is optional: everything here works without it.
 const root = document.documentElement;
+window.__vgBooted = true;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(pointer: fine)').matches;
 const $ = (s, el = document) => el.querySelector(s);
@@ -263,5 +264,5 @@ import('./world.js')
     getState: () => ({ track: trackAt(scrollY) }),
     onProgress: (p, text) => setGoal(.1 + p * .9, text),
   }))
-  .then(w => { world = w; if (new URLSearchParams(location.search).has('debug')) window.__world = w; root.classList.add('has-webgl'); w.setArea(area); showCase(Math.max(0, currentCase)); update(); })
+  .then(w => { world = w; w.prepareCases(cases.map((c, i) => { const [a, b] = (c.dataset.screen || '').split('|'); return [$('.case__title', c).textContent, a + (b ? ' ' + b : ''), i]; })); if (new URLSearchParams(location.search).has('debug')) window.__world = w; root.classList.add('has-webgl'); w.setArea(area); showCase(Math.max(0, currentCase)); update(); })
   .catch(err => { console.warn('3D scene unavailable:', err.message); root.classList.add('no-webgl'); setGoal(1, 'Ready'); });

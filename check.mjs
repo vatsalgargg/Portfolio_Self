@@ -11,6 +11,7 @@ assert(!/bando|aegis/i.test(html), 'Bando and Aegis stay off the site');
 assert(!/KECPA Website|FTR Website/.test(html), 'old project names are gone');
 assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts');
 assert.match(html, /<span data-count="5">5<\/span><\/dt><dd class="mono">Live systems/);
+assert(!/How I deliver|Ready to build|not just a student|Keep walking/.test(html), 'no copy taken from the reference');
 assert.match(html, /Top 6/);
 assert.match(html, /href="assets\/vatsal-garg-resume\.pdf" download="Vatsal_Garg_Resume\.pdf"/);
 assert.match(html, /class="signature"/);
