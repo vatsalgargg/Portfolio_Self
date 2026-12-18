@@ -1,7 +1,7 @@
 # Design
 
-Reference: Zolt Framer portfolio. Warm #faf9f7 dotted background; #ff5c00 orange accents; Satoshi typeface; centered 968px frame; 40px desktop insets; 36px section headings; rounded white cards and subtle shadows.
+Reference: https://krupowies.com/ for layout, motion and pacing only. Paper #eae9e4 and ink #08090b, with blue #587bff and warm #ffc98a accents. Sora (variable) for text and DM Mono for kickers and labels. The type scale is fluid with clamp().
 
-Fixed left icon dock changes to bottom navigation on phones. Hero uses colorful hanging ID, drag physics, and rotating multilingual greeting. Reveal animations fade, translate and deblur; respect reduced motion. Personal project preview panels are illustrative UI artwork, not captured product screenshots. Credentials replace template testimonials; contact replaces unprovided pricing.
+A fixed three-part nav sits at the top: a brand pill, a centred dark bar of numbered sections with a progress line, and status and résumé pills. A depth rail sits on the right. Glass cards rise 28px over 0.9–1.1s on cubic-bezier(.16,1,.3,1) with slight pointer parallax. The scene moves from day to night: Home, About and Expertise are light, Experience is warm, and Selected work and Contact are dark.
 
-Responsive layouts cover phones, tablets, laptops and wide desktops. Local font assets use the same publicly served Satoshi typefaces as the reference.
+The VG mark replaces the reference's bracket logo. The giant name reads VAT [portal] SAL, and the camera passes through the portal into the corridor. Below 900px the nav becomes a menu button, cards stack at the bottom of the screen, and the project index becomes a horizontal pill row.

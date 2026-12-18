@@ -1,15 +1,22 @@
 # Vatsal Garg Portfolio
 
-Static HTML, CSS and JavaScript portfolio recreated around the supplied Zolt reference: https://zolt-portfolio.framer.website/.
+A one-page portfolio that walks through a scroll-driven 3D corridor. The layout, motion and pacing follow the reference https://krupowies.com/. Everything in it is original: the content, the 3D scene and the code. The owner's avatar, mascot, models, sound and text were not reused.
 
 Existing site link: https://vatsalgargg.github.io/Portfolio_Self
 
-Run locally: `node server.mjs`, then open http://127.0.0.1:5173. The preview server binds to loopback and serves only the explicit public files.
+Run locally: `node server.mjs` (or `node server.mjs --port 5174`), then open http://127.0.0.1:5173. The preview server binds to loopback and serves only the explicit public files.
 
-Includes the supplied color portrait, seven projects (Bando excluded), education, certifications, skills, contact links, a PDF résumé download, floating navigation, draggable spring ID, rotating greetings, theme switch, contextual cursor, scroll reveals, expandable note and services, and animated VG signature.
+Sections: Home, About, Expertise, Experience (Now and Practice), Selected work and Contact. Selected work holds eight projects: InternShield, AuraSniff, Soil Sage, Knowledge Excellence CPAs, First Time Resolver Group, Dr. Vishal Physiotherapy, Gella & Co. and CTF & Pentesting. Bando and Razorpay Aegis are excluded. The page also keeps the education, certificates, contact details, PDF résumé download and the animated VG signature.
 
-Responsive layouts cover compact phones, tablets, landscape and wide desktops. Phone navigation docks above the safe area. Cards and semantic text blocks reveal independently and replay on re-entry; phones use lighter transform-only transitions. Reduced-motion preferences and keyboard focus visibility are respected; ID dragging also supports keyboard arrows. The VG signature redraws on entry. The dark stack card includes an explicitly illustrative contribution grid and two pausable rows of local Simple Icons logos.
+Motion:
+- A preloader counts the real loading steps.
+- The wheel is smoothed by `script.js` (touch, keys and scrollbars stay native).
+- Each section pins its card while the camera flies down a corridor of bracket arches. The giant "VAT [ ] SAL" letters and the section words on the floor are built from Sora ExtraBold.
+- The light shifts from day to dusk to night.
+- Expertise chips float in the corridor, panels stand in Experience, and a project screen follows you through Selected work.
+- Reduced-motion users get instant camera moves and no smoothing.
+- The text is plain HTML, so the page still works without WebGL or JavaScript.
 
-Run `node check.mjs` with the preview server running to verify public assets and private-file protection.
+Run `node check.mjs` (set `PORT` if the server is not on 5173) with the preview server running.
 
-No runtime dependencies, forms or tracking. Fonts and portrait are served locally. Certificate URLs were not supplied. Each project arrow leads to its live site, PyPI page, public repository or TryHackMe profile. Project artwork is illustrative rather than captured product UI. Reference motion is recreated, not verified as identical Framer timing/physics.
+The one runtime library is Three.js 0.172.0, vendored and pinned in `vendor/` with its MIT licence. There are no forms and no tracking. Fonts are self-hosted: Sora and DM Mono under the SIL Open Font License (see `assets/fonts`). `assets/fonts/sora-extrabold.typeface.json` holds only the glyphs the scene needs, generated from Sora ExtraBold with opentype.js. Project arrows lead to each live site, PyPI page, public repository or TryHackMe profile. The project screen and panel artwork are illustrative, not captured product UI.

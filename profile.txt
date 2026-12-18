@@ -21,13 +21,14 @@ Local PCAP analysis detecting port scans, ARP spoofing and DNS tunnelling. Dual-
 Soil Sage - AI Precision Agriculture Platform (2026)
 Random Forest model trained on 12,000+ samples, Flask REST API with rule-based fallback, three live data integrations and a weather-aware seven-day irrigation scheduler. Python, Flask, scikit-learn, Next.js, Supabase, Vercel, Render.
 
-KECPA Website - Responsive professional website on Cloudflare.
-FTR Website - Static Cloudflare website with security-conscious request handling and deployment.
+Knowledge Excellence CPAs - Responsive professional website on Cloudflare Workers with validation, CodeQL and production smoke-test workflows. https://knowledgeexcellencecpa.com/
+First Time Resolver Group - Static Cloudflare Workers website with security-conscious request handling and a CI/CD workflow. https://ftrgroup.in/
 Dr. Vishal Physiotherapy - Mobile-first clinic website on Cloudflare Workers with a booking API, Turnstile and rate limiting. https://drvishalphysiotherapy.com/
+Gella & Co. - Multi-page website for a chartered accountancy practice in Bengaluru, with routed enquiries, strict CSP and a GitHub Actions deploy gate on Cloudflare Workers. https://gella.in/
 CTF & Pentesting - TryHackMe top 6%. https://tryhackme.com/p/mrR0bOt
 
 SKILLS
-Python, Java, C, SQL, HTML5, CSS; Kali Linux, OSINT, Computer Networking, Nmap; MySQL, Supabase, Cloudflare D1; Cloudflare Workers, Git, GitHub, Cisco Packet Tracer; Security Research, AI Applications, Prompt Engineering; Problem Solving, Adaptability, Attention to Detail.
+Python, Java, C, SQL, HTML5, CSS; Kali Linux, OSINT, Computer Networking, Nmap; MySQL, Supabase, Cloudflare D1; Cloudflare Workers, Git, GitHub, GitHub Actions (CI/CD), Cisco Packet Tracer; Security Research, AI Applications, Prompt Engineering; Problem Solving, Adaptability, Attention to Detail.
 
 CERTIFICATIONS
 Certified in Cybersecurity - ISC2
