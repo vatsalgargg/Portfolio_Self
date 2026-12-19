@@ -218,7 +218,7 @@ if (finePointer && !reduced) {
   addEventListener('pointerdown', () => cursor.classList.add('is-down'));
   addEventListener('pointerup', () => cursor.classList.remove('is-down'));
   function follow() {
-    cx += (x - cx) * .22; cy += (y - cy) * .22;
+    cx += (x - cx) * .6; cy += (y - cy) * .6;
     cursor.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
     if (Math.abs(x - cx) + Math.abs(y - cy) > .2) requestAnimationFrame(follow); else moving = false;
   }

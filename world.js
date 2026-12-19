@@ -36,7 +36,7 @@ function stripCurve(W, H, R, T, z) {
 }
 
 const PALETTE = {
-  day: { top: '#3c4c63', horizon: '#c9d2dd', fog: '#d3dbe5', floor: '#b4bfcc', bracket: '#a7b3c4', letters: '#1d3556', words: '#7f8a9c', hemiSky: '#eef3ff', hemiGround: '#7d889b', hemi: 1.8, sun: 1.5, strip: .6, stars: 0 },
+  day: { top: '#3c4c63', horizon: '#c9d2dd', fog: '#d3dbe5', floor: '#b4bfcc', bracket: '#a7b3c4', letters: '#1d3556', words: '#5d6878', hemiSky: '#eef3ff', hemiGround: '#7d889b', hemi: 1.8, sun: 1.5, strip: .6, stars: 0 },
   dusk: { top: '#5f6f96', horizon: '#f3c595', fog: '#d6bfa8', floor: '#b9ad9f', bracket: '#d9d1c6', letters: '#151821', words: '#8a7f72', hemiSky: '#ffe3c2', hemiGround: '#6b5f58', hemi: 1.6, sun: 1.2, strip: .8, stars: .15 },
   night: { top: '#04060b', horizon: '#141a28', fog: '#0a0c11', floor: '#14171d', bracket: '#2b2e35', letters: '#1d222c', words: '#262b34', hemiSky: '#8ea4ff', hemiGround: '#05060a', hemi: .42, sun: .15, strip: 1.25, stars: 1 },
 };
@@ -208,10 +208,12 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   const nameL = -GAP - lb.max.x, nameR = GAP + rb.max.x, nameW = nameR - nameL, nameCx = (nameL + nameR) / 2;
   const nameH = lb.max.y, nameFront = .45;
   let heroDist = 40, heroCamY = 3.4, heroLookY = 6;
-  const wordsMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b1, roughness: .7, metalness: 0 });
+  const wordsMat = new THREE.MeshStandardMaterial({ color: 0x5d6878, roughness: .55, metalness: .05 });
   for (const [w, z] of [['ABOUT', -24], ['EXPERTISE', -52], ['EXPERIENCE', -122], ['PRACTICE', -162], ['SELECTED WORK', -206], ['CONTACT', -312]]) {
-    const [mesh, b] = text(w, small ? 1.5 : 1.9, .1, wordsMat, false);
-    mesh.rotation.x = -Math.PI / 2; mesh.position.set(-(b.max.x + b.min.x) / 2, .03, z); scene.add(mesh);
+    // Big floor lettering spanning the corridor, capped in height for short words.
+    const [mesh, b] = text(w, 2, .12, wordsMat, false);
+    const sc = Math.min(10.6 / (b.max.x - b.min.x), 3.4 / (b.max.y - b.min.y));
+    mesh.scale.set(sc, sc, 1); mesh.rotation.x = -Math.PI / 2; mesh.position.set(-(b.max.x + b.min.x) / 2 * sc, .03, z); scene.add(mesh);
   }
   onProgress(.7, 'Hanging the panels');
 
