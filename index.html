@@ -59,17 +59,19 @@
   <p class="menu__foot mono">vatsalg80@gmail.com · Bengaluru, India</p>
 </div>
 
-<div class="wayfinder" aria-hidden="true"><span class="wayfinder__rail"><i></i></span><span class="wayfinder__text mono">Depth <b class="wayfinder__metres">000</b> m</span></div>
+<div class="wayfinder" aria-hidden="true"><span class="wayfinder__rail"><i></i></span><span class="wayfinder__text mono"><span class="wayfinder__place">Entrance</span> <b class="wayfinder__metres">000</b> / <span class="wayfinder__total">360</span> m</span></div>
 <div class="cursor" aria-hidden="true"><span class="cursor__shape"></span><span class="cursor__label"></span></div>
 
 <main id="main">
-<section class="hero beat" id="home" data-scene="home" data-tone="light">
+<section class="hero beat" id="home" data-scene="home" data-tone="sky">
   <div class="hero__inner">
     <h1 class="hero__title"><span class="rise">Vatsal Garg —</span> <span class="rise soft">securing systems,</span> <span class="rise soft">shipping useful AI.</span></h1>
     <p class="hero__lead rise">CSE student in Bengaluru building reliable, secure software: forensic intelligence, AI applications and live data pipelines.</p>
     <div class="hero__card rise">
-      <span class="hero__card-icon" aria-hidden="true">✓</span>
-      <span><span class="hero__card-title">TryHackMe top 6%</span><span class="hero__card-note">ISC2 Certified in Cybersecurity</span></span>
+      <svg class="hero__card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.13L3.1 9.3l6.15-.9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span class="hero__card-title">TryHackMe top 6%</span>
+      <span class="hero__card-sub">ISC2 Certified in Cybersecurity</span>
+      <span class="hero__card-note">Bug Bounty Practical 1.0,<br>hands-on pentesting</span>
     </div>
     <div class="hero__foot">
       <ul class="hero__pills" aria-label="Practice areas">
@@ -79,11 +81,11 @@
         <li><a class="hero__pill" href="#expertise" data-goto="expertise" data-area-link="data">Data &amp; CI/CD</a></li>
       </ul>
       <dl class="hero__meta">
-        <div><dt class="mono">Role</dt><dd>Cybersecurity &amp; AI engineer</dd></div>
-        <div><dt class="mono">Based in</dt><dd>Bengaluru, India</dd></div>
-        <div><dt class="mono">Local time</dt><dd><time class="hero__clock">IST</time></dd></div>
+        <div><dt>Role</dt><dd>Cybersecurity &amp; AI engineer</dd></div>
+        <div><dt>Based in</dt><dd>Bengaluru, India</dd></div>
+        <div><dt>Local time</dt><dd><time class="hero__clock">IST</time></dd></div>
       </dl>
-      <a class="hero__scroll mono" href="#about" data-goto="about">Scroll<i aria-hidden="true"></i></a>
+      <a class="hero__scroll" href="#about" data-goto="about">Scroll<i aria-hidden="true"></i></a>
     </div>
   </div>
 </section>
@@ -122,34 +124,47 @@
   </div>
 </section>
 
-<section class="beat beat--experience" id="experience" data-scene="experience" data-tone="warm">
+<section class="beat beat--experience" id="experience" data-scene="experience" data-tone="light">
   <div class="beat__pin">
-    <article class="card card--left entry">
+    <article class="card card--left entry entry--open">
       <h2 class="entry__big">Now</h2>
-      <p class="entry__kind mono">Education · 2024 — 2028</p>
-      <h3>B.M.S. College of Engineering</h3>
-      <p class="card__meta">B.E. Computer Science Engineering · Bengaluru, India</p>
-      <p class="card__text">Hands-on work in automation, REST API integration, AI-assisted engineering and secure software. Learning by building real systems.</p>
-      <p class="entry__kind mono">Self-initiated · Personal projects</p>
-      <h3>Security, AI &amp; the web</h3>
-      <p class="card__text">Built a forensic intelligence engine, published a network analysis CLI, connected three live data systems in an agriculture platform, and shipped websites for four businesses, each behind a CI/CD workflow.</p>
-      <ul class="card__tags" aria-label="Focus"><li>Python</li><li>Java</li><li>Computer networking</li><li>SQL</li></ul>
+      <div class="entry__item">
+        <p class="entry__kind mono">Education</p>
+        <h3 class="entry__title">B.M.S. College of Engineering</h3>
+        <p class="entry__meta">B.E. Computer Science Engineering · Bengaluru, 2024 — 2028</p>
+        <p class="entry__text">Hands-on work in automation, REST API integration, AI-assisted engineering and secure software. Learning by building real systems.</p>
+      </div>
+      <div class="entry__item">
+        <p class="entry__kind mono">Self-initiated</p>
+        <h3 class="entry__title">Security, AI &amp; the web</h3>
+        <p class="entry__meta">7 projects shipped · 5 live systems</p>
+        <p class="entry__text">A forensic intelligence engine, a network analysis CLI on PyPI, an agriculture platform on three live data feeds, and websites for four businesses, each behind a CI/CD workflow.</p>
+        <a class="pill" href="#work" data-goto="work">See selected work <span class="pill__arrow" aria-hidden="true">↗</span></a>
+      </div>
     </article>
   </div>
 </section>
 
 <section class="beat beat--practice" id="practice" data-scene="practice" data-tone="warm">
   <div class="beat__pin">
-    <article class="card card--right entry">
+    <article class="card card--left entry entry--open">
       <h2 class="entry__big">Practice</h2>
-      <p class="entry__kind mono">Hands-on research · Ongoing</p>
-      <h3>Cybersecurity &amp; research</h3>
-      <p class="card__text">Understanding systems by looking beneath the surface: network security, OSINT, web vulnerabilities and practical pentesting, with a focus on responsible research.</p>
-      <ul class="rows">
-        <li><span class="rows__source mono">ISC2</span><span class="rows__title">Certified in Cybersecurity</span><span class="rows__note">Security principles, network security, access controls and security operations.</span></li>
-        <li><span class="rows__source mono">Cywer Learning</span><span class="rows__title">Bug Bounty Practical 1.0</span><span class="rows__note">Practical security research and web vulnerability discovery.</span></li>
-        <li><span class="rows__source mono">TryHackMe</span><span class="rows__title">Top 6% ranking</span><span class="rows__note">Network exploitation, privilege escalation and OSINT methodology.</span></li>
-      </ul>
+      <div class="entry__item">
+        <p class="entry__kind mono">Certification · ISC2</p>
+        <h3 class="entry__title">Certified in Cybersecurity</h3>
+        <p class="entry__meta">Security principles, network security, access controls and security operations.</p>
+      </div>
+      <div class="entry__item">
+        <p class="entry__kind mono">Training · Cywer Learning</p>
+        <h3 class="entry__title">Bug Bounty Practical 1.0</h3>
+        <p class="entry__meta">Practical security research and web vulnerability discovery.</p>
+      </div>
+      <div class="entry__item">
+        <p class="entry__kind mono">Hands-on research · TryHackMe</p>
+        <h3 class="entry__title">Top 6% ranking</h3>
+        <p class="entry__meta">Network exploitation, privilege escalation and OSINT methodology.</p>
+        <a class="pill" href="https://tryhackme.com/p/mrR0bOt" target="_blank" rel="noopener noreferrer">TryHackMe profile <span class="pill__arrow" aria-hidden="true">↗</span></a>
+      </div>
     </article>
   </div>
 </section>

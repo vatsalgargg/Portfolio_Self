@@ -6,11 +6,11 @@ import { Reflector } from './vendor/Reflector.js';
 
 const SECTIONS = ['home', 'about', 'expertise', 'experience', 'practice', 'work', 'contact'];
 // Camera z at the start of each section, plus the end of the last one.
-const ANCHORS = [30, 6, -32, -110, -150, -186, -296, -330];
+const ANCHORS = [34, 6, -32, -110, -150, -186, -296, -330];
 // 1 = daylight, 0 = night, per section start (same indexing as ANCHORS).
-const DAYLIGHT = [1, 1, 1, .82, .55, .08, 0, 0];
-const ARCH_COUNT = 44, ARCH_START = -14, ARCH_GAP = 8;
-const HALF = 6.4; // corridor half width at the bracket backs
+const DAYLIGHT = [1, 1, 1, 1, .85, .08, 0, 0];
+const ARCH_COUNT = 48, ARCH_START = -28, ARCH_GAP = 7; // starts far enough back to stay hidden behind the hero portal
+const HALF = 5.3; // corridor half width at the bracket backs
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = v => Math.min(1, Math.max(0, v));
@@ -36,7 +36,7 @@ function stripCurve(W, H, R, T, z) {
 }
 
 const PALETTE = {
-  day: { top: '#93a6c4', horizon: '#eef0f2', fog: '#dde1e7', floor: '#cfd4dc', bracket: '#ecebe8', letters: '#0e1320', words: '#9aa3b1', hemiSky: '#ffffff', hemiGround: '#8d96a6', hemi: 2.1, sun: 1.7, strip: .45, stars: 0 },
+  day: { top: '#3c4c63', horizon: '#c6cdd6', fog: '#e2e5e9', floor: '#c7ccd3', bracket: '#dcdcdc', letters: '#12233a', words: '#a3abb7', hemiSky: '#ffffff', hemiGround: '#8d96a6', hemi: 2.1, sun: 1.7, strip: .45, stars: 0 },
   dusk: { top: '#5f6f96', horizon: '#f3c595', fog: '#d6bfa8', floor: '#b9ad9f', bracket: '#d9d1c6', letters: '#151821', words: '#8a7f72', hemiSky: '#ffe3c2', hemiGround: '#6b5f58', hemi: 1.6, sun: 1.2, strip: .8, stars: .15 },
   night: { top: '#04060b', horizon: '#141a28', fog: '#0a0c11', floor: '#14171d', bracket: '#2b2e35', letters: '#1d222c', words: '#262b34', hemiSky: '#8ea4ff', hemiGround: '#05060a', hemi: .42, sun: .15, strip: 1.25, stars: 1 },
 };
@@ -73,13 +73,14 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   const small = matchMedia('(max-width: 900px)').matches;
   const lowPower = small || (navigator.hardwareConcurrency || 8) <= 4;
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: !lowPower });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowPower ? 1.25 : 1.75));
+  const maxDpr = Math.min(devicePixelRatio || 1, lowPower ? 1.25 : 1.5);
+  let dpr = maxDpr; renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(small ? 64 : 50, 1, .1, 420);
+  const camera = new THREE.PerspectiveCamera(small ? 64 : 50, 1, .4, 420);
   scene.fog = new THREE.Fog(0xdde1e7, 28, 175);
   onProgress(.15, 'Laying the floor');
 
@@ -94,8 +95,10 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
       float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n(p); p*=2.03; a*=.5; } return v; }
       void main(){ float y = clamp(vDir.y, -.2, 1.); vec3 c = mix(uHorizon, uTop, pow(smoothstep(-.05, .75, y), .8));
         vec2 uv = vDir.xz / max(vDir.y + .25, .05) * 1.6 + vec2(uTime * .012, uTime * .004);
-        float cl = smoothstep(.48, .85, fbm(uv)) * smoothstep(.0, .25, y) * uCloud;
-        c = mix(c, mix(uHorizon, vec3(1.), .55), cl * .75);
+        float f = fbm(uv), f2 = fbm(uv * 1.7 + 3.1);
+        float cl = smoothstep(.36, .78, f) * smoothstep(-.02, .22, y) * uCloud;
+        vec3 cloud = mix(uTop * 1.15 + .04, mix(uHorizon, vec3(1.), .35), smoothstep(.35, .8, f2));
+        c = mix(c, cloud, cl * .9);
         float s = step(.9965, h(floor(vDir.xz * 900. / max(y + .3, .1)))) * smoothstep(.05, .4, y) * uStars;
         gl_FragColor = vec4(c + s, 1.); }`,
   }));
@@ -105,8 +108,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   const floorLen = 460, floorZ = -170;
   let reflector = null;
   if (!lowPower) {
-    reflector = new Reflector(new THREE.PlaneGeometry(40, floorLen), { textureWidth: innerWidth * .5, textureHeight: innerHeight * .5, color: 0x8a8f98, clipBias: .003 });
-    reflector.rotation.x = -Math.PI / 2; reflector.position.set(0, -.001, floorZ); scene.add(reflector);
+    reflector = new Reflector(new THREE.PlaneGeometry(40, floorLen), { textureWidth: innerWidth * .4, textureHeight: innerHeight * .4, color: 0x8a8f98, clipBias: .003 });
+    reflector.rotation.x = -Math.PI / 2; reflector.position.set(0, -.04, floorZ); scene.add(reflector);
   }
   const floorMat = new THREE.MeshStandardMaterial({ color: 0xcfd4dc, roughness: reflector ? .55 : .38, metalness: .05, transparent: !!reflector, opacity: reflector ? .74 : 1 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, floorLen), floorMat);
@@ -144,52 +147,123 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     side.set.forEach(mesh => mesh.setMatrixAt(side.n, m)); side.n++;
   };
   for (let i = 0; i < ARCH_COUNT; i++) { const z = ARCH_START - i * ARCH_GAP; place(-HALF, z, 1, false); place(HALF, z, 1, true); }
-  place(-2.95, 0, .9, false); place(2.95, 0, .9, true);       // hero portal between the letters
+  const PORTAL_S = .62, PORTAL_X = 3.2;                          // hero portal: a square frame as tall as the letters
+  place(-PORTAL_X, 0, PORTAL_S, false); place(PORTAL_X, 0, PORTAL_S, true);
   const endZ = ARCH_START - ARCH_COUNT * ARCH_GAP + 2;
   place(-5.4, endZ, 1.35, false); place(5.4, endZ, 1.35, true); // contact portal
   sides.forEach(side => side.set.forEach(mesh => { mesh.count = side.n; mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); }));
+
+  // Navy slats behind the arches: the corridor's walls.
+  const slatMat = new THREE.MeshStandardMaterial({ color: 0x0b1a30, roughness: .5, metalness: .2 });
+  const SLAT_GAP = 1.15, slatSpan = ARCH_COUNT * ARCH_GAP + 6, slatN = Math.ceil(slatSpan / SLAT_GAP);
+  const slats = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, 11, .34), slatMat, slatN * 2);
+  for (let i = 0, k = 0; i < slatN; i++) for (const sx of [-1, 1]) {
+    pos.set(sx * (HALF + .9), 5.5, ARCH_START + 2 - i * SLAT_GAP); scl.set(1, 1, 1); m.compose(pos, q, scl); slats.setMatrixAt(k++, m);
+  }
+  slats.instanceMatrix.needsUpdate = true; slats.computeBoundingSphere(); scene.add(slats);
+
+  // Blinds inside the hero portal; they turn edge-on as the camera walks through.
+  const pT = T * PORTAL_S, pIn = PORTAL_X - pT, pH = H * PORTAL_S - 2 * pT;
+  const BLINDS = 24, blindW = pIn * 2 / BLINDS;
+  const blinds = new THREE.InstancedMesh(new THREE.BoxGeometry(blindW * .82, pH, .06), slatMat, BLINDS);
+  const blindQ = new THREE.Quaternion(), yAxis = new THREE.Vector3(0, 1, 0);
+  let blindOpen = -1;
+  const setBlinds = open => {
+    if (Math.abs(open - blindOpen) < .002) return; blindOpen = open;
+    blindQ.setFromAxisAngle(yAxis, open * Math.PI * .5);
+    for (let i = 0; i < BLINDS; i++) { pos.set(-pIn + blindW * (i + .5), pT + pH / 2, 0); scl.set(1, 1, 1); m.compose(pos, blindQ, scl); blinds.setMatrixAt(i, m); }
+    blinds.instanceMatrix.needsUpdate = true;
+  };
+  setBlinds(0); blinds.computeBoundingSphere(); scene.add(blinds);
+
+  // Warm posts on the floor in front of the portal, and a faint floor grid.
+  const postGeo = new THREE.CylinderGeometry(.045, .045, 1, 8); postGeo.translate(0, .5, 0);
+  const posts = new THREE.InstancedMesh(postGeo, stripMat, 14);
+  [[-.6, 1.2, .5], [.7, 1.6, .45], [-1.4, 3.2, .7], [1.5, 3.6, .6], [-.3, 5, .4], [2.2, 6.4, .8], [-2.4, 7.2, .75], [1, 8.6, .5], [-1.1, 10.4, .6], [2.9, 11.8, .9], [-3, 13, .55], [.4, 14.4, .7], [3.4, 16, .6], [-3.6, 17.5, .8]]
+    .forEach(([x, z, hgt], i) => { pos.set(x, 0, z); scl.set(1, hgt, 1); m.compose(pos, q, scl); posts.setMatrixAt(i, m); });
+  posts.instanceMatrix.needsUpdate = true; posts.computeBoundingSphere(); scene.add(posts);
+  const gridPts = [];
+  for (let x = -20; x <= 20; x += 2) gridPts.push(x, .025, 40, x, .025, -14);
+  for (let z = 40; z >= -14; z -= 2) gridPts.push(-20, .025, z, 20, .025, z);
+  const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x5d6876, transparent: true, opacity: .22, depthWrite: false });
+  scene.add(new THREE.LineSegments(gridGeo, gridMat));
   onProgress(.5, 'Setting the type');
 
   // Giant name and the words on the floor.
   const font = await new Promise((res, rej) => new FontLoader().load('assets/fonts/sora-extrabold.typeface.json', res, undefined, rej));
-  const lettersMat = new THREE.MeshStandardMaterial({ color: 0x0e1320, roughness: .26, metalness: .35 });
+  const lettersMat = new THREE.MeshStandardMaterial({ color: 0x12233a, roughness: .5, metalness: .1 });
   const text = (str, size, depth, mat, bevel = true) => {
     const g = new TextGeometry(str, { font, size, depth, curveSegments: lowPower ? 4 : 7, bevelEnabled: bevel, bevelThickness: .06, bevelSize: .04, bevelSegments: 2 });
     g.computeBoundingBox(); return [new THREE.Mesh(g, mat), g.boundingBox];
   };
-  const [left, lb] = text('VAT', 9, 2.4, lettersMat); left.position.set(-3.35 - lb.max.x, 0, -2.4);
-  const [right] = text('SAL', 9, 2.4, lettersMat); right.position.set(3.35, 0, -2.4);
+  const LETTER = 8.6, GAP = PORTAL_X + .3;
+  const [left, lb] = text('VAT', LETTER, 3, lettersMat); left.position.set(-GAP - lb.max.x, 0, -2.6);
+  const [right, rb] = text('SAL', LETTER, 3, lettersMat); right.position.set(GAP, 0, -2.6);
   scene.add(left, right);
+  // The opening shot frames the whole name: its width, centre and height drive the hero camera.
+  const nameL = -GAP - lb.max.x, nameR = GAP + rb.max.x, nameW = nameR - nameL, nameCx = (nameL + nameR) / 2;
+  const nameH = lb.max.y, nameFront = .45;
+  let heroDist = 40, heroCamY = 3.4, heroLookY = 6;
   const wordsMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b1, roughness: .7, metalness: 0 });
   for (const [w, z] of [['ABOUT', -24], ['EXPERTISE', -52], ['EXPERIENCE', -122], ['PRACTICE', -162], ['SELECTED WORK', -206], ['CONTACT', -312]]) {
     const [mesh, b] = text(w, small ? 1.5 : 1.9, .1, wordsMat, false);
-    mesh.rotation.x = -Math.PI / 2; mesh.position.set(-(b.max.x + b.min.x) / 2, .015, z); scene.add(mesh);
+    mesh.rotation.x = -Math.PI / 2; mesh.position.set(-(b.max.x + b.min.x) / 2, .03, z); scene.add(mesh);
   }
   onProgress(.7, 'Hanging the panels');
 
-  // Standing panels for "Now" and "Practice".
+  // Standing boards for "Now" and "Practice": tall printed boards on plinths with a warm base light.
   await document.fonts?.ready;
-  const panel = (title, label, sub, accent) => canvasTexture(512, 1024, ctx => {
-    const g = ctx.createLinearGradient(0, 0, 0, 1024); g.addColorStop(0, '#e9e7e1'); g.addColorStop(1, '#c9c6bf');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 1024);
-    ctx.strokeStyle = '#08090b22'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 464, 976);
-    ctx.fillStyle = '#4b5059'; ctx.font = `500 22px ${MONO}`; ctx.fillText(label.toUpperCase(), 52, 92);
-    ctx.fillStyle = '#08090b'; ctx.font = `600 52px ${SANS}`; sub.forEach((l, i) => ctx.fillText(l, 52, 170 + i * 62));
-    ctx.strokeStyle = '#08090b30'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(52, 420 + i * 34); ctx.lineTo(460, 420 + i * 34); ctx.stroke(); }
-    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(256, 560, 26, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#08090b26'; ctx.font = `800 170px ${SANS}`; ctx.fillText(title, 40, 950);
+  const drawBrackets = (ctx, x, y, w, h) => {
+    const cx = x + w / 2, cy = y + h / 2;
+    for (let i = 0; i < 5; i++) {
+      const bw = w * (1 - i * .17), bh = h * (1 - i * .15), arm = bw * .22, r = 26 - i * 4;
+      ctx.lineWidth = i === 0 ? 7 : 4; ctx.strokeStyle = i % 2 ? '#c9935a' : '#2a3140';
+      for (const sx of [-1, 1]) {
+        const ex = cx + sx * bw / 2;
+        ctx.beginPath(); ctx.moveTo(ex - sx * arm, cy - bh / 2); ctx.lineTo(ex - sx * r, cy - bh / 2); ctx.quadraticCurveTo(ex, cy - bh / 2, ex, cy - bh / 2 + r);
+        ctx.lineTo(ex, cy + bh / 2 - r); ctx.quadraticCurveTo(ex, cy + bh / 2, ex - sx * r, cy + bh / 2); ctx.lineTo(ex - sx * arm, cy + bh / 2); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#2a314055'; ctx.setLineDash([6, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy + 20); ctx.lineTo(cx, y + h); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#587bff'; ctx.fillRect(cx - 5, cy - 9, 10, 18);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + w * .2, y + h * .92, 11, 0, Math.PI * 2); ctx.fill();
+  };
+  const drawDots = (ctx, x, y, w, h) => {
+    const cols = 9, rows = 11, gx = w / (cols - 1), gy = h / (rows - 1);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { ctx.fillStyle = '#6b717c'; ctx.beginPath(); ctx.arc(x + c * gx, y + r * gy, 4.2, 0, Math.PI * 2); ctx.fill(); }
+    const bx = x + 6 * gx, by = y + 4 * gy;
+    ctx.strokeStyle = '#587bff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, by, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#587bff'; ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+  };
+  const board = (word, kicker, title, sub, art) => canvasTexture(640, 1440, ctx => {
+    const g = ctx.createLinearGradient(0, 0, 0, 1440); g.addColorStop(0, '#e9eaec'); g.addColorStop(1, '#d3d6db');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 1440);
+    ctx.fillStyle = '#3a4150'; ctx.font = `500 26px ${MONO}`; ctx.fillText(kicker, 56, 110);
+    ctx.fillStyle = '#587bff'; ctx.fillRect(56, 134, 44, 5);
+    ctx.fillStyle = '#0b1220'; ctx.font = `800 ${title.some(l => l.length > 9) ? 70 : 84}px ${SANS}`;
+    title.forEach((l, i) => ctx.fillText(l, 52, 250 + i * 88));
+    const subY = 250 + title.length * 88 + 8;
+    ctx.fillStyle = '#4b5059'; ctx.font = `400 30px ${SANS}`; ctx.fillText(sub, 56, subY);
+    (art === 'dots' ? drawDots : drawBrackets)(ctx, 70, subY + 90, 500, 1180 - subY - 90 - 40);
+    ctx.fillStyle = '#0b122030'; ctx.font = `800 210px ${SANS}`; ctx.fillText(word, 40, 1395);
   });
-  const panels = [
-    [panel('Now', 'Education · 2024 — 2028', ['B.M.S. College', 'of Engineering'], '#587bff'), -3.4, -128, .35],
-    [panel('Build', 'Personal projects', ['Security, AI', '& the web'], '#ff9a3c'), 3.3, -140, -.4],
-    [panel('Learn', 'Hands-on research', ['Top 6% on', 'TryHackMe'], '#3ccf7a'), -3.3, -168, .4],
-    [panel('Certs', 'Credentials', ['ISC2 CC', 'Bug Bounty 1.0'], '#587bff'), 3.4, -180, -.35],
+  const boards = [
+    [board('Now', 'Now — Education', ['B.M.S.', 'COLLEGE'], 'B.E. Computer Science · 2024–28', 'brackets'), 3.3, -136.5, -.42, 1],
+    [board('Now', 'Now — Self-initiated', ['BUILDS'], '7 shipped · 5 live systems', 'dots'), 2.3, -143.5, -.3, .8],
+    [board('Learn', 'Practice — ISC2', ['CERTIFIED', 'IN CYBER-', 'SECURITY'], 'Certified in Cybersecurity', 'brackets'), 3.3, -171.5, -.42, 1],
+    [board('Learn', 'Practice — TryHackMe', ['TOP 6%'], 'Exploitation · privesc · OSINT', 'dots'), 2.3, -178.5, -.3, .8],
   ];
-  const panelGeo = new THREE.BoxGeometry(3.4, 6.8, .14);
-  for (const [tex, x, z, ry] of panels) {
-    const side = new THREE.MeshStandardMaterial({ color: 0xd6d3cc, roughness: .6 });
-    const mesh = new THREE.Mesh(panelGeo, [side, side, side, side, new THREE.MeshStandardMaterial({ map: tex, roughness: .55 }), side]);
-    mesh.position.set(x, 3.45, z); mesh.rotation.y = ry; scene.add(mesh);
+  const boardGeo = new THREE.BoxGeometry(3.3, 7.4, .12), plinthGeo = new THREE.BoxGeometry(3.6, .55, 1), baseGeo = new THREE.BoxGeometry(3.3, .07, .16);
+  const boardSide = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .5 });
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0xbfc3ca, roughness: .35, metalness: .1 });
+  for (const [tex, x, z, ry, s] of boards) {
+    const g = new THREE.Group();
+    const face = new THREE.Mesh(boardGeo, [boardSide, boardSide, boardSide, boardSide, new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), boardSide]);
+    face.position.y = .55 + 3.7;
+    const plinth = new THREE.Mesh(plinthGeo, plinthMat); plinth.position.y = .275;
+    const base = new THREE.Mesh(baseGeo, stripMat); base.position.set(0, .6, .08);
+    g.add(face, plinth, base); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(s); scene.add(g);
   }
 
   // The project screen that follows the camera through Selected work.
@@ -214,11 +288,11 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   // Expertise chips: HTML labels pinned to points in the corridor.
   const chipEls = [...chipsEl.querySelectorAll('.chip')];
   const rand = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const chipPts = chipEls.map((el, i) => ({ el, area: el.dataset.chipArea, p: new THREE.Vector3((rand(i, 1) * 2 - 1) * 4.6, 1.3 + rand(i, 2) * 5.2, -40 - (i / chipEls.length) * 66 - rand(i, 3) * 4), shown: -1, x: 0, y: 0 }));
+  const chipPts = chipEls.map((el, i) => ({ el, area: el.dataset.chipArea, p: new THREE.Vector3((rand(i, 1) < .5 ? -1 : 1) * (1.3 + rand(i, 4) * 2.6), 1.2 + rand(i, 2) * 5.4, -40 - (i / chipEls.length) * 66 - rand(i, 3) * 4), shown: -1, x: 0, y: 0 }));
   onProgress(.9, 'Lighting the corridor');
 
   // State
-  let area = 'security', track = 0, trackTarget = 0, w = 0, h = 0, time = 0, last = performance.now(), visible = true;
+  let slow = 0, area = 'security', track = 0, trackTarget = 0, w = 0, h = 0, time = 0, last = performance.now(), visible = true;
   const pal = {}; const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
   const proj = new THREE.Vector3();
   addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
@@ -229,27 +303,36 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w / h < .8 ? 66 : w / h < 1.25 ? 58 : 50;
     camera.updateProjectionMatrix();
-    if (reflector) reflector.getRenderTarget().setSize(Math.round(w * .5 * renderer.getPixelRatio()), Math.round(h * .5 * renderer.getPixelRatio()));
+    if (reflector) reflector.getRenderTarget().setSize(Math.round(w * .4 * renderer.getPixelRatio()), Math.round(h * .4 * renderer.getPixelRatio()));
+    // Fit the name to ~90% of the width (wider than the screen on phones), letters in the lower third.
+    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
+    heroDist = (nameW / 2) / (tanH * (camera.aspect < .8 ? 1.3 : camera.aspect < 1.9 ? .8 : .9));
+    heroCamY = nameH * .5;
+    const mid = nameH * .5, below = camera.aspect < .8 ? .18 : .3;
+    heroLookY = heroCamY + 20 * Math.tan(Math.atan((mid - heroCamY) / heroDist) + Math.atan(below * tanV));
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
-  // Narrow screens start further back so the whole name fits.
-  const heroZ = () => ANCHORS[0] + Math.max(0, 1.15 - camera.aspect) * 78;
+  const heroZ = () => nameFront + heroDist;
   const zAt = t => { const i = Math.min(Math.floor(t), SECTIONS.length - 1), f = clamp01(t - i); return lerp(i === 0 ? heroZ() : ANCHORS[i], ANCHORS[i + 1], f); };
   const dayAt = t => { const i = Math.min(Math.floor(t), SECTIONS.length - 1), f = smooth(clamp01(t - i)); return lerp(DAYLIGHT[i], DAYLIGHT[i + 1], f); };
 
   function frameLoop(now) {
     const dt = Math.min(.25, (now - last) / 1000); last = now; time += dt;
     if (!visible) return;
-    const st = getState();
+    // Keep motion smooth on slower GPUs: lower the render resolution if frames run long.
+    slow = slow * .95 + (dt > .022 ? 1 : 0) * .05;
+    if (slow > .5 && dpr > 1) { dpr = Math.max(1, dpr - .25); renderer.setPixelRatio(dpr); resize(); slow = 0; }
+    const st = getState(now);
     trackTarget = st.track;
     track = reducedMotion ? trackTarget : lerp(track, trackTarget, 1 - Math.exp(-dt * 5.5));
     ptr.x = lerp(ptr.x, ptr.tx, 1 - Math.exp(-dt * 3)); ptr.y = lerp(ptr.y, ptr.ty, 1 - Math.exp(-dt * 3));
 
     const z = zAt(track), inHero = clamp01(1 - track);
     const sway = reducedMotion ? 0 : Math.sin(z * .035) * .5;
-    camera.position.set(sway + ptr.x * .45, lerp(2.7, 7, smooth(inHero)) - ptr.y * .25, z);
-    const look = new THREE.Vector3(sway * .4 + ptr.x * .8, lerp(2.5, 6.2, smooth(inHero)), z - 20);
+    const hs = smooth(inHero);
+    camera.position.set(sway + ptr.x * .45 + nameCx * hs, lerp(2.7, heroCamY, hs) - ptr.y * .25, z);
+    const look = new THREE.Vector3(sway * .4 + ptr.x * .8 + nameCx * hs, lerp(2.5, heroLookY, hs), z - 20);
     camera.lookAt(look);
 
     // Day to night.
@@ -260,6 +343,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     hemi.color.copy(pal.hemiSky); hemi.groundColor.copy(pal.hemiGround); hemi.intensity = pal.hemi; sun.intensity = pal.sun;
     stripMat.color.setRGB(1, .79, .54).multiplyScalar(.55 + pal.strip * .45); haloMat.opacity = .04 + pal.strip * .14;
     renderer.toneMappingExposure = lerp(1.15, 1.02, day);
+
+    setBlinds(smooth(clamp01((track - .15) / .55)));
 
     // Guide light ahead of the camera.
     const bob = reducedMotion ? 0 : Math.sin(time * 1.6) * .18;
@@ -284,11 +369,11 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
       if (chipVis > 0) {
         proj.copy(c.p).project(camera);
         const dz = z - c.p.z;
-        if (proj.z < 1 && dz > 2.5) { o = chipVis * clamp01((dz - 2.5) / 3) * clamp01((70 - dz) / 20); c.x = (proj.x * .5 + .5) * w; c.y = (-proj.y * .5 + .5) * h; }
+        if (proj.z < 1 && dz > 2.5) { o = chipVis * clamp01((dz - 2.5) / 3) * clamp01((42 - dz) / 14); c.x = (proj.x * .5 + .5) * w; c.y = (-proj.y * .5 + .5) * h; }
       }
       const lit = c.area === area;
       if (o > .01) c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${lit ? 1.06 : .94})`;
-      const op = (o * (lit ? 1 : small ? 0 : .55)).toFixed(2);
+      const op = (o * (lit ? 1 : small ? 0 : .3)).toFixed(2);
       if (op !== c.shown) { c.el.style.opacity = op; c.shown = op; }
     }
 
@@ -302,6 +387,7 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
 
   return {
     metresAt: () => Math.max(0, Math.round(heroZ() - camera.position.z)),
+    totalMetres: () => Math.round(heroZ() - ANCHORS[ANCHORS.length - 1]),
     setArea(a) { area = a; chipPts.forEach(c => c.el.classList.toggle('is-lit', c.area === a)); },
     // Draw every case screen once and upload it, so switching cases never stalls a frame.
     prepareCases(items) {

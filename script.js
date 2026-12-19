@@ -45,7 +45,8 @@ function trackAt(y) {
 
 /* Smooth scrolling for wheels; touch, keys and scrollbars stay native. */
 const scroller = { target: scrollY, current: scrollY, running: false, tween: null, last: 0 };
-function frame(now) {
+function step(now) {
+  if (!scroller.running) return;
   const dt = Math.min(.05, (now - scroller.last) / 1000 || .016); scroller.last = now;
   if (scroller.tween) {
     const t = Math.min(1, (now - scroller.tween.start) / scroller.tween.duration);
@@ -58,10 +59,11 @@ function frame(now) {
   }
   if (Math.abs(scroller.target - scroller.current) < .4 && !scroller.tween) scroller.current = scroller.target;
   window.scrollTo(0, scroller.current);
-  if (scroller.tween || scroller.current !== scroller.target) requestAnimationFrame(frame);
-  else scroller.running = false;
+  if (!(scroller.tween || scroller.current !== scroller.target)) scroller.running = false;
 }
-function run() { if (!scroller.running) { scroller.running = true; scroller.last = performance.now(); requestAnimationFrame(frame); } }
+// Without the 3D scene the scroller keeps its own loop; with it, the scene's frame drives it.
+function frame(now) { step(now); if (scroller.running && !world) requestAnimationFrame(frame); }
+function run() { if (!scroller.running) { scroller.running = true; scroller.last = performance.now(); if (!world) requestAnimationFrame(frame); } }
 if (!reduced) {
   addEventListener('wheel', e => {
     if (e.ctrlKey || e.defaultPrevented || root.classList.contains('menu-open')) return;
@@ -102,7 +104,8 @@ document.addEventListener('click', e => {
 
 /* Section state: reveals, nav, tone, progress, work cases. */
 const navLinks = $$('.nav__list a, .menu__list a');
-const metres = $('.wayfinder__metres');
+const metres = $('.wayfinder__metres'), place = $('.wayfinder__place'), total = $('.wayfinder__total');
+const PLACES = { home: 'Entrance', about: 'Hall', expertise: 'Workshop', experience: 'Timeline', practice: 'Training ground', work: 'Gallery', contact: 'Exit' };
 const themeMeta = $('meta[name="theme-color"]');
 function update() {
   const y = scrollY, vh = innerHeight, mid = y + vh * .5;
@@ -118,11 +121,12 @@ function update() {
     navLinks.forEach(a => a.setAttribute('aria-current', String(a.dataset.goto === navId)));
     const tone = active.el.dataset.tone || 'light';
     root.dataset.tone = tone;
-    themeMeta.content = tone === 'dark' ? '#08090b' : tone === 'warm' ? '#efe7dc' : '#eae9e4';
+    themeMeta.content = tone === 'dark' ? '#08090b' : tone === 'sky' ? '#2c3a4f' : tone === 'warm' ? '#efe7dc' : '#eae9e4';
+    place.textContent = PLACES[active.id] || '';
   }
   const p = Math.min(1, y / Math.max(1, maxScroll()));
   root.style.setProperty('--progress', p.toFixed(4));
-  if (world) metres.textContent = String(world.metresAt()).padStart(3, '0');
+  if (world) { metres.textContent = String(world.metresAt()).padStart(3, '0'); total.textContent = String(world.totalMetres()); }
 
   if (workBeat && cases.length) {
     let i;
@@ -261,7 +265,7 @@ document.fonts?.ready.then(() => { setGoal(.12); measure(); update(); });
 import('./world.js')
   .then(m => m.createWorld({
     canvas, chipsEl: $('.chips'), reducedMotion: reduced,
-    getState: () => ({ track: trackAt(scrollY) }),
+    getState: now => { step(now); return { track: trackAt(scroller.running ? scroller.current : scrollY) }; },
     onProgress: (p, text) => setGoal(.1 + p * .9, text),
   }))
   .then(w => { world = w; w.prepareCases(cases.map((c, i) => { const [a, b] = (c.dataset.screen || '').split('|'); return [$('.case__title', c).textContent, a + (b ? ' ' + b : ''), i]; })); if (new URLSearchParams(location.search).has('debug')) window.__world = w; root.classList.add('has-webgl'); w.setArea(area); showCase(Math.max(0, currentCase)); update(); })
