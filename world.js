@@ -36,7 +36,7 @@ function stripCurve(W, H, R, T, z) {
 }
 
 const PALETTE = {
-  day: { top: '#3c4c63', horizon: '#c6cdd6', fog: '#e2e5e9', floor: '#c7ccd3', bracket: '#dcdcdc', letters: '#1d3556', words: '#a3abb7', hemiSky: '#ffffff', hemiGround: '#8d96a6', hemi: 2.1, sun: 1.7, strip: .45, stars: 0 },
+  day: { top: '#3c4c63', horizon: '#c9d2dd', fog: '#d3dbe5', floor: '#b4bfcc', bracket: '#a7b3c4', letters: '#1d3556', words: '#7f8a9c', hemiSky: '#eef3ff', hemiGround: '#7d889b', hemi: 1.8, sun: 1.5, strip: .6, stars: 0 },
   dusk: { top: '#5f6f96', horizon: '#f3c595', fog: '#d6bfa8', floor: '#b9ad9f', bracket: '#d9d1c6', letters: '#151821', words: '#8a7f72', hemiSky: '#ffe3c2', hemiGround: '#6b5f58', hemi: 1.6, sun: 1.2, strip: .8, stars: .15 },
   night: { top: '#04060b', horizon: '#141a28', fog: '#0a0c11', floor: '#14171d', bracket: '#2b2e35', letters: '#1d222c', words: '#262b34', hemiSky: '#8ea4ff', hemiGround: '#05060a', hemi: .42, sun: .15, strip: 1.25, stars: 1 },
 };
@@ -129,7 +129,7 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   // Bracket arches, instanced: left "(" and right ")" with warm strips on their inner edge.
   const W = 2.5, H = 10.5, R = 1.5, T = .78, D = 1.5;
   const bracketGeo = new THREE.ExtrudeGeometry(bracketShape(W, H, R, T), { depth: D, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 2, curveSegments: 10 });
-  const bracketMat = new THREE.MeshStandardMaterial({ color: 0xecebe8, roughness: .32, metalness: .12 });
+  const bracketMat = new THREE.MeshStandardMaterial({ color: 0xa7b3c4, roughness: .3, metalness: .35 });
   const curve = stripCurve(W, H, R, T, D + .09);
   const stripGeo = new THREE.TubeGeometry(curve, 96, .075, 6, false);
   const haloGeo = new THREE.TubeGeometry(curve, 64, .3, 8, false);
@@ -290,6 +290,11 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
 
   // Expertise chips: HTML labels pinned to points in the corridor.
   const chipEls = [...chipsEl.querySelectorAll('.chip')];
+  const SVG = 'http://www.w3.org/2000/svg';
+  const web = document.createElementNS(SVG, 'svg'); web.setAttribute('class', 'chips__web'); web.setAttribute('aria-hidden', 'true');
+  const links = chipEls.map(() => { const l = document.createElementNS(SVG, 'line'), d = document.createElementNS(SVG, 'circle'); d.setAttribute('r', '5'); web.append(l, d); return { l, d, on: false }; });
+  chipsEl.prepend(web);
+  const hub = new THREE.Vector3();
   const rand = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
   const chipPts = chipEls.map((el, i) => ({ el, area: el.dataset.chipArea, p: new THREE.Vector3((rand(i, 1) < .5 ? -1 : 1) * (1.3 + rand(i, 4) * 2.6), 1.2 + rand(i, 2) * 5.4, -40 - (i / chipEls.length) * 66 - rand(i, 3) * 4), shown: -1, x: 0, y: 0 }));
   onProgress(.9, 'Lighting the corridor');
@@ -344,8 +349,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     scene.fog.color.copy(pal.fog); floorMat.color.copy(pal.floor); bracketMat.color.copy(pal.bracket);
     lettersMat.color.copy(pal.letters); lettersSide.color.copy(pal.letters).multiplyScalar(.3); wordsMat.color.copy(pal.words);
     hemi.color.copy(pal.hemiSky); hemi.groundColor.copy(pal.hemiGround); hemi.intensity = pal.hemi; sun.intensity = pal.sun;
-    stripMat.color.setRGB(1, .79, .54).multiplyScalar(.55 + pal.strip * .45); haloMat.opacity = .04 + pal.strip * .14;
-    renderer.toneMappingExposure = lerp(1.15, 1.02, day);
+    stripMat.color.setRGB(1, .6, .22).multiplyScalar(.7 + pal.strip * .45); haloMat.opacity = .02 + pal.strip * .1;
+    renderer.toneMappingExposure = lerp(1.15, .94, day);
 
     setBlinds(smooth(clamp01((track - .15) / .55)));
 
@@ -367,7 +372,9 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
 
     // Chips.
     const chipVis = clamp01((track - 1.75) / .25) * clamp01((3.05 - track) / .2);
-    for (const c of chipPts) {
+    hub.copy(guide.position).project(camera); const hx = (hub.x * .5 + .5) * w, hy = (-hub.y * .5 + .5) * h;
+    web.style.opacity = chipVis.toFixed(2);
+    chipPts.forEach((c, k) => {
       let o = 0;
       if (chipVis > 0) {
         proj.copy(c.p).project(camera);
@@ -376,9 +383,15 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
       }
       const lit = c.area === area;
       if (o > .01) c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${lit ? 1.06 : .94})`;
-      const op = (o * (lit ? 1 : small ? 0 : .3)).toFixed(2);
+      const op = (o * (lit ? 1 : small ? 0 : .8)).toFixed(2);
       if (op !== c.shown) { c.el.style.opacity = op; c.shown = op; }
-    }
+      const ln = links[k], show = lit && o > .05 && chipVis > 0;
+      if (show) {
+        ln.l.setAttribute('x1', hx.toFixed(1)); ln.l.setAttribute('y1', hy.toFixed(1)); ln.l.setAttribute('x2', c.x.toFixed(1)); ln.l.setAttribute('y2', c.y.toFixed(1));
+        ln.d.setAttribute('cx', c.x.toFixed(1)); ln.d.setAttribute('cy', c.y.toFixed(1)); ln.l.style.opacity = ln.d.style.opacity = o.toFixed(2);
+      }
+      if (show !== ln.on) { ln.on = show; ln.l.style.display = ln.d.style.display = show ? '' : 'none'; }
+    });
 
     renderer.render(scene, camera);
   }

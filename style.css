@@ -57,9 +57,12 @@ html[data-tone=dark] .stage{background:radial-gradient(120% 80% at 50% 0%,#1a1d2
 .stage__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s var(--ease-out)}
 .has-webgl .stage__canvas{opacity:1}
 .chips{position:absolute;inset:0;overflow:hidden}
-.chip{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .8rem;border-radius:999px;background:#f7f6f2e6;color:#08090b;border:1px solid #08090b1f;box-shadow:0 10px 24px -14px #08090b66;font-size:.78rem;font-weight:500;white-space:nowrap;opacity:0;will-change:transform,opacity;transition:background-color .4s var(--ease-out),color .4s var(--ease-out)}
+.chip{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:.45rem;padding:.42rem .8rem;border-radius:999px;background:#fbfcfef2;color:#0b1220;border:1px solid #0b122014;box-shadow:0 10px 24px -14px #0b122066;font-size:.82rem;font-weight:500;white-space:nowrap;opacity:0;will-change:transform,opacity;transition:background-color .4s var(--ease-out),color .4s var(--ease-out)}
 .chip::before{content:"";width:.42rem;height:.42rem;border-radius:50%;background:#a8adb7;transition:background-color .4s}
-.chip.is-lit{background:#08090b;color:#f6f5f1}
+.chip.is-lit{background:#dde5ff;color:#2a45c9;border-color:#587bff66;box-shadow:0 10px 28px -12px #587bffaa}
+.chips__web{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.chips__web line{stroke:#587bff;stroke-width:1.2;opacity:0}
+.chips__web circle{fill:#587bff;opacity:0}
 .chip.is-lit::before{background:var(--blue)}
 
 /* Preloader & wipe */
