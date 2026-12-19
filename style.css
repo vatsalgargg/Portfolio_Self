@@ -386,3 +386,8 @@ html:not([data-tone=dark]):not([data-tone=sky]) .expertise__filters button:not([
 .expertise .card--open .expertise__panel>p:not(.card__kicker){font-size:clamp(1rem,.94rem + .3vw,1.2rem)}
 html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__panel h3,.expertise__panel p,.card--open .expertise__hint){text-shadow:0 0 2px #ffffffd9,0 0 12px #ffffffe6,0 0 30px #ffffffb3}
 .card--open .card__tags li{background:#fbfcfee0}
+
+/* Small labels over the corridor: dark ink and a firm white halo so they never wash out. */
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__hint,.card--open .card__kicker,.entry__item .entry__kind){color:#1b2330;font-weight:500;text-shadow:0 0 1px #fff,0 0 3px #fff,0 0 10px #ffffffee,0 0 22px #ffffffcc}
+.card--open .expertise__hint{font-size:.8rem;border-top-color:#0b122033}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.card--open .expertise__panel>p:not(.card__kicker),.entry__meta,.entry__text){color:#2a3240}
