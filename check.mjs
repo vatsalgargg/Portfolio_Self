@@ -15,6 +15,12 @@ assert(!/How I deliver|Ready to build|not just a student|Keep walking/.test(html
 assert.match(html, /Top 6/);
 assert.match(html, /href="assets\/vatsal-garg-resume\.pdf" download="Vatsal_Garg_Resume\.pdf"/);
 assert.match(html, /class="signature"/);
+assert.match(html, /<link rel="icon" href="assets\/favicon\.svg" type="image\/svg\+xml">/);
+assert.equal((await fetch(base+'/assets/favicon.svg')).headers.get('content-type'),'image/svg+xml');
+import {readFile as rf} from 'node:fs/promises';
+const hdrs = await rf(new URL('_headers', import.meta.url), 'utf8'), redir = await rf(new URL('_redirects', import.meta.url), 'utf8');
+assert(hdrs.includes(home.headers.get('content-security-policy').replace(/; upgrade-insecure-requests$/,'')), 'live CSP matches the local one');
+for (const f of ['/server.mjs','/check.mjs','/PRD.md','/profile.txt']) assert(redir.includes(f+' / 301'), f+' hidden on the live host');
 for (const path of ['/style.css','/boot.js','/script.js','/world.js','/vendor/three.module.min.js','/vendor/three.core.min.js','/vendor/FontLoader.js','/vendor/TextGeometry.js','/vendor/Reflector.js','/assets/portrait.jpeg','/assets/fonts/sora-latin-wght-normal.woff2','/assets/fonts/dm-mono-latin-400-normal.woff2','/assets/fonts/dm-mono-latin-500-normal.woff2','/assets/fonts/sora-extrabold.typeface.json','/profile.txt','/assets/vatsal-garg-resume.pdf']) assert.equal((await fetch(base+path)).status,200,path);
 for (const ref of html.matchAll(/(?:src|href)="((?!https?:|mailto:|tel:|#)[^"]+)"/g)) assert.equal((await fetch(base+'/'+ref[1])).status,200,ref[1]);
 assert.equal((await fetch(base+'/assets/vatsal-garg-resume.pdf')).headers.get('content-type'),'application/pdf');

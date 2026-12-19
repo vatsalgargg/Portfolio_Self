@@ -51,7 +51,7 @@ img{display:block;max-width:100%}
 .pill:hover .pill__arrow{transform:translate(2px,-2px)}
 
 /* Stage */
-.stage{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#f6f5f1 0%,#d6d9df 55%,#b9bec8 100%)}
+.stage{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:1;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#f6f5f1 0%,#d6d9df 55%,#b9bec8 100%)}
 html[data-tone=sky] .stage{background:linear-gradient(#2c3a4f 0%,#5d6b7e 45%,#c9d0d8 100%)}
 html[data-tone=dark] .stage{background:radial-gradient(120% 80% at 50% 0%,#1a1d24 0%,#0b0c10 60%,#060708 100%)}
 .stage__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s var(--ease-out)}
@@ -397,3 +397,47 @@ html:not([data-tone=dark]):not([data-tone=sky]) :is(.card--open .expertise__pane
 html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__title,.entry__big,.entry__title,.expertise__panel h3,.work__title){text-shadow:0 0 1px #fff,0 0 6px #ffffffcc}
 html:not([data-tone=dark]):not([data-tone=sky]) :is(.entry__meta,.entry__text,.expertise__panel p,.expertise__hint,.card--open .card__kicker,.entry__kind){color:#151b26;text-shadow:0 0 1px #fff,0 0 4px #fff,0 0 10px #ffffffd9}
 html:not([data-tone=dark]):not([data-tone=sky]) .entry__kind{font-weight:500;letter-spacing:.06em}
+
+/* Phone hero: compact text, and an empty slot the 3D name is aimed into, so nothing overlaps. */
+.hero__namebay{display:none}
+@media (max-aspect-ratio:4/5){
+  .hero__namebay{display:block;grid-column:1/-1;grid-row:4;min-height:0;pointer-events:none}
+  .hero__inner{grid-template-rows:auto auto auto auto auto;align-content:start}
+  .hero__foot{grid-row:5}
+}
+@media (max-width:600px) and (max-aspect-ratio:4/5){
+  .hero__inner{padding-top:calc(var(--nav-h) + 1.1rem);padding-bottom:1.4rem}
+  .hero__lead{font-size:.98rem;line-height:1.5;margin-top:.9rem}
+  .hero__card{margin-top:1rem;display:grid !important;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center}
+  .hero__card-icon{grid-row:1/3;width:1.3rem;height:1.3rem;margin:0}
+  .hero__card-title,.hero__card-sub{font-size:1rem}
+  .hero__card-note{display:none}
+  .hero__foot{gap:1rem}
+  .hero__pills{display:flex;flex-wrap:wrap;gap:.4rem}
+  .hero__pill{padding:.38rem .7rem;border:1px solid #ffffff4d;border-radius:999px;background:#0b12204d;font-size:.82rem}
+  .hero__pill::after{display:none}
+  .hero__meta{gap:.6rem 1.2rem}
+  .hero__meta dt{font-size:.78rem}
+  .hero__meta dd{font-size:.86rem}
+}
+
+/* Decorative glows may extend past the edge; never let them widen the page on phones. */
+main{overflow-x:clip}
+
+/* Phones and tablets: a soft backdrop under the menu bar so scrolling text never collides with it. */
+@media (max-width:900px){
+  .nav::before{content:"";position:absolute;inset:0 0 -1.4rem;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 60%,transparent 100%)}
+}
+/* Phone Expertise: compact enough to stay pinned with the corridor visible. */
+@media (max-width:600px){
+  .expertise .beat__pin{padding-top:calc(var(--nav-h) + .8rem);gap:1rem}
+  .expertise__title{font-size:2rem;margin-bottom:.8rem}
+  .expertise__filters{gap:.3rem}
+  .expertise__filter{font-size:.58rem;padding:.4rem .6rem}
+  .expertise .card--open h3{font-size:1.75rem}
+  .expertise .card--open .expertise__panel>p:not(.card__kicker){font-size:.92rem}
+  .expertise .card--open .card__tags li{font-size:.74rem}
+  .expertise__hint{display:none}
+}
+/* Mid-size screens: keep the hero badge clear of the vertical progress pill. */
+@media (min-width:901px) and (max-width:1240px){.hero__card{margin-right:2.8rem}}

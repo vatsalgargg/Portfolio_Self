@@ -69,10 +69,11 @@ function canvasTexture(w, h, draw) {
 const SANS = '"Sora Variable", Sora, system-ui, sans-serif', MONO = '"DM Mono", ui-monospace, monospace';
 
 export async function createWorld({ canvas, chipsEl, getState, onProgress = () => {}, reducedMotion = false }) {
-  const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
-  if (!gl) throw new Error('WebGL2 unavailable');
+  // Decide the device class first: antialiasing is fixed when the context is created.
   const small = matchMedia('(max-width: 900px)').matches;
   const lowPower = small || (navigator.hardwareConcurrency || 8) <= 4;
+  const gl = canvas.getContext('webgl2', { antialias: !lowPower, powerPreference: 'high-performance', stencil: false });
+  if (!gl) throw new Error('WebGL2 unavailable');
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: !lowPower });
   const maxDpr = Math.min(devicePixelRatio || 1, lowPower ? 1.25 : 1.5);
   let dpr = maxDpr; renderer.setPixelRatio(dpr);
@@ -308,20 +309,39 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
   addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
 
+  const bay = document.querySelector('.hero__namebay'), heroFoot = document.querySelector('.hero__foot');
+  const heroTop = [...document.querySelectorAll('.hero__title, .hero__lead, .hero__card')];
   function resize() {
     w = canvas.clientWidth; h = canvas.clientHeight;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w / h < .8 ? 66 : w / h < 1.25 ? 58 : 50;
     camera.updateProjectionMatrix();
     if (reflector) reflector.getRenderTarget().setSize(Math.round(w * .4 * renderer.getPixelRatio()), Math.round(h * .4 * renderer.getPixelRatio()));
-    // Fit the name to ~90% of the width (wider than the screen on phones), letters in the lower third.
+    // Fit the name to the width, letters in the lower third. On portrait screens the page leaves an
+    // empty slot (.hero__namebay) in the hero text, and the camera aims the name exactly into it.
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
-    heroDist = (nameW / 2) / (tanH * (camera.aspect < .8 ? 1.3 : camera.aspect < 1.9 ? .66 : .72));
+    const portrait = camera.aspect < .8;
+    let fit = portrait ? .92 : camera.aspect < 1.9 ? .66 : .72, below = .42;
+    if (bay) bay.style.height = portrait ? Math.round(w * fit * nameH / nameW * 1.9) + 'px' : '';
+    // Narrower than a laptop: centre the name in the free gap between the hero text above and below,
+    // shrinking it if the gap is short, so letters never cover text.
+    if (camera.aspect < 1.5 && heroFoot) {
+      const top = canvas.getBoundingClientRect().top - scrollY, y = e => e.getBoundingClientRect();
+      const upper = Math.max(...heroTop.map(e => y(e).bottom)) + scrollY - top, lower = y(heroFoot).top + scrollY - top;
+      const gap = lower - upper;
+      if (gap > 30) {
+        const shown = w * fit * nameH / nameW, room = gap * (portrait ? .62 : .5);
+        if (shown > room) fit *= room / shown;
+        below = Math.min(.85, Math.max(-.5, (upper + lower) / h - 1));
+      }
+    }
+    heroDist = (nameW / 2) / (tanH * fit);
     heroCamY = nameH * .5;
-    const mid = nameH * .5, below = camera.aspect < .8 ? .18 : .42;
+    const mid = nameH * .5;
     heroLookY = heroCamY + 20 * Math.tan(Math.atan((mid - heroCamY) / heroDist) + Math.atan(below * tanV));
   }
   new ResizeObserver(resize).observe(canvas); resize();
+  document.fonts?.ready.then(resize); setTimeout(resize, 1800); addEventListener("orientationchange", () => setTimeout(resize, 300));
 
   const heroZ = () => nameFront + heroDist;
   const zAt = t => { const i = Math.min(Math.floor(t), SECTIONS.length - 1), f = clamp01(t - i); return lerp(i === 0 ? heroZ() : ANCHORS[i], ANCHORS[i + 1], f); };
@@ -332,7 +352,8 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     if (!visible) return;
     // Keep motion smooth on slower GPUs: lower the render resolution if frames run long.
     slow = slow * .95 + (dt > .022 ? 1 : 0) * .05;
-    if (slow > .5 && dpr > 1) { dpr = Math.max(1, dpr - .25); renderer.setPixelRatio(dpr); resize(); slow = 0; }
+    const minDpr = lowPower ? .8 : 1;
+    if (slow > .5 && dpr > minDpr) { dpr = Math.max(minDpr, dpr - .2); renderer.setPixelRatio(dpr); resize(); slow = 0; }
     const st = getState(now);
     trackTarget = st.track;
     track = reducedMotion ? trackTarget : lerp(track, trackTarget, 1 - Math.exp(-dt * 5.5));

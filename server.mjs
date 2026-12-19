@@ -8,6 +8,7 @@ const add = (path, type) => files.set('/' + path, [path, type]);
 add('style.css','text/css');
 for (const js of ['boot.js','script.js','world.js','vendor/three.module.min.js','vendor/three.core.min.js','vendor/FontLoader.js','vendor/TextGeometry.js','vendor/Reflector.js']) add(js,'text/javascript');
 add('assets/portrait.jpeg','image/jpeg');
+add('assets/favicon.svg','image/svg+xml');
 add('assets/vatsal-garg-resume.pdf','application/pdf');
 add('profile.txt','text/plain');
 for (const font of ['sora-latin-wght-normal.woff2','dm-mono-latin-400-normal.woff2','dm-mono-latin-500-normal.woff2']) add('assets/fonts/' + font,'font/woff2');

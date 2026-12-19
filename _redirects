@@ -1,0 +1,11 @@
+# Repository files that are not part of the site: never serve them publicly.
+/server.mjs / 301
+/check.mjs / 301
+/profile.txt / 301
+/.gitignore / 301
+/README.md / 301
+/ARCHITECTURE.md / 301
+/DESIGN.md / 301
+/PHASES.md / 301
+/PRD.md / 301
+/RULES.md / 301

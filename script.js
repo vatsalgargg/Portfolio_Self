@@ -10,6 +10,7 @@ const beats = $$('.beat');
 const ORDER = ['home', 'about', 'expertise', 'experience', 'practice', 'work', 'contact'];
 const NAV_FOR = { practice: 'experience' };
 const workBeat = $('#work');
+const nav = $('.nav');
 const cases = $$('.case');
 const indexLinks = $$('[data-goto-case]');
 let layout = [], world = null, currentCase = -1, activeId = '', area = 'security';
@@ -22,7 +23,11 @@ function fitPins() {
     if (!pin) continue;
     el.classList.remove('is-free');
     if (el === workBeat) cases.forEach(c => c.classList.add('is-measuring'));
-    const tall = pin.scrollHeight > innerHeight + 2;
+    // Too tall if it overflows the bottom, or (bottom-aligned on phones) spills above the top under the menu bar.
+    const r = pin.getBoundingClientRect(), navH = nav ? nav.getBoundingClientRect().height : 0;
+    let lo = Infinity;
+    for (const c of pin.children) { const b = c.getBoundingClientRect(); if (b.height) lo = Math.min(lo, b.top); }
+    const tall = pin.scrollHeight > innerHeight + 2 || lo < r.top + navH - 4;
     if (el === workBeat) cases.forEach(c => c.classList.remove('is-measuring'));
     el.classList.toggle('is-free', tall);
   }
