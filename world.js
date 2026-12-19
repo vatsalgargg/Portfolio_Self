@@ -367,13 +367,16 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     const workT = clamp01((track - 4.85) / .3) * clamp01((6.1 - track) / .25);
     screen.visible = workT > .01;
     if (screen.visible) {
-      screen.position.set(small ? .4 : 3.4, small ? 4.8 : 4.3, z - (small ? 15 : 12));
-      screen.rotation.y = small ? 0 : -.32 + ptr.x * .05; screen.rotation.x = ptr.y * .03;
-      face.material.opacity = workT; screen.scale.setScalar(.85 + workT * .15);
+      // Centred above the project list and facing the camera, so the whole screen is in view.
+      screen.position.set(small ? .4 : 1.1, small ? 4.8 : 5.3, z - (small ? 15 : 14));
+      screen.rotation.y = small ? 0 : -.08 + ptr.x * .04; screen.rotation.x = .04 + ptr.y * .03;
+      face.material.opacity = workT; screen.scale.setScalar(small ? .85 + workT * .15 : .72 + workT * .12);
     }
 
     // Chips.
     const chipVis = clamp01((track - 1.75) / .25) * clamp01((3.05 - track) / .2);
+    // The blue guide orb only appears where it is used: as the hub of the skill links in Expertise.
+    guide.visible = chipVis > .01; guide.scale.setScalar(Math.max(.001, chipVis));
     hub.copy(guide.position).project(camera); const hx = (hub.x * .5 + .5) * w, hy = (-hub.y * .5 + .5) * h;
     web.style.opacity = chipVis.toFixed(2);
     chipPts.forEach((c, k) => {

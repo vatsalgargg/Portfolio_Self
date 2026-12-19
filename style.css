@@ -391,3 +391,9 @@ html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__panel h3,.expert
 html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__hint,.card--open .card__kicker,.entry__item .entry__kind){color:#1b2330;font-weight:500;text-shadow:0 0 1px #fff,0 0 3px #fff,0 0 10px #ffffffee,0 0 22px #ffffffcc}
 .card--open .expertise__hint{font-size:.8rem;border-top-color:#0b122033}
 html:not([data-tone=dark]):not([data-tone=sky]) :is(.card--open .expertise__panel>p:not(.card__kicker),.entry__meta,.entry__text){color:#2a3240}
+
+/* Crisp text over the corridor: a stronger feathered white backdrop and a tight halo instead of a smudgy one. */
+.entry--open::before,.card--open::before,.expertise__head::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 92%,transparent) 0%,color-mix(in srgb,var(--bg) 82%,transparent) 60%,transparent 100%);filter:blur(22px);inset:-14% -18% -14% -20%}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__title,.entry__big,.entry__title,.expertise__panel h3,.work__title){text-shadow:0 0 1px #fff,0 0 6px #ffffffcc}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.entry__meta,.entry__text,.expertise__panel p,.expertise__hint,.card--open .card__kicker,.entry__kind){color:#151b26;text-shadow:0 0 1px #fff,0 0 4px #fff,0 0 10px #ffffffd9}
+html:not([data-tone=dark]):not([data-tone=sky]) .entry__kind{font-weight:500;letter-spacing:.06em}
