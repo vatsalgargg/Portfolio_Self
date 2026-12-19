@@ -36,10 +36,11 @@ function stripCurve(W, H, R, T, z) {
 }
 
 const PALETTE = {
-  day: { top: '#3c4c63', horizon: '#c6cdd6', fog: '#e2e5e9', floor: '#c7ccd3', bracket: '#dcdcdc', letters: '#12233a', words: '#a3abb7', hemiSky: '#ffffff', hemiGround: '#8d96a6', hemi: 2.1, sun: 1.7, strip: .45, stars: 0 },
+  day: { top: '#3c4c63', horizon: '#c6cdd6', fog: '#e2e5e9', floor: '#c7ccd3', bracket: '#dcdcdc', letters: '#1d3556', words: '#a3abb7', hemiSky: '#ffffff', hemiGround: '#8d96a6', hemi: 2.1, sun: 1.7, strip: .45, stars: 0 },
   dusk: { top: '#5f6f96', horizon: '#f3c595', fog: '#d6bfa8', floor: '#b9ad9f', bracket: '#d9d1c6', letters: '#151821', words: '#8a7f72', hemiSky: '#ffe3c2', hemiGround: '#6b5f58', hemi: 1.6, sun: 1.2, strip: .8, stars: .15 },
   night: { top: '#04060b', horizon: '#141a28', fog: '#0a0c11', floor: '#14171d', bracket: '#2b2e35', letters: '#1d222c', words: '#262b34', hemiSky: '#8ea4ff', hemiGround: '#05060a', hemi: .42, sun: .15, strip: 1.25, stars: 1 },
 };
+const white = new THREE.Color(0xffffff);
 const col = {}; for (const k of Object.keys(PALETTE)) col[k] = Object.fromEntries(Object.entries(PALETTE[k]).map(([n, v]) => [n, typeof v === 'string' ? new THREE.Color(v) : v]));
 function mixPalette(daylight, out) {
   const [a, b, t] = daylight >= .55 ? [col.dusk, col.day, (daylight - .55) / .45] : [col.night, col.dusk, daylight / .55];
@@ -192,14 +193,16 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
 
   // Giant name and the words on the floor.
   const font = await new Promise((res, rej) => new FontLoader().load('assets/fonts/sora-extrabold.typeface.json', res, undefined, rej));
-  const lettersMat = new THREE.MeshStandardMaterial({ color: 0x12233a, roughness: .5, metalness: .1 });
+  // Letter faces a lighter navy than their sides, so each letter reads on its own.
+  const lettersMat = new THREE.MeshStandardMaterial({ color: 0x1d3556, roughness: .55, metalness: .05 });
+  const lettersSide = new THREE.MeshStandardMaterial({ color: 0x050b14, roughness: .7, metalness: 0 });
   const text = (str, size, depth, mat, bevel = true) => {
     const g = new TextGeometry(str, { font, size, depth, curveSegments: lowPower ? 4 : 7, bevelEnabled: bevel, bevelThickness: .06, bevelSize: .04, bevelSegments: 2 });
     g.computeBoundingBox(); return [new THREE.Mesh(g, mat), g.boundingBox];
   };
   const LETTER = 8.6, GAP = PORTAL_X + .3;
-  const [left, lb] = text('VAT', LETTER, 3, lettersMat); left.position.set(-GAP - lb.max.x, 0, -2.6);
-  const [right, rb] = text('SAL', LETTER, 3, lettersMat); right.position.set(GAP, 0, -2.6);
+  const [left, lb] = text('VAT', LETTER, 1.1, [lettersMat, lettersSide]); left.position.set(-GAP - lb.max.x, 0, -.7);
+  const [right, rb] = text('SAL', LETTER, 1.1, [lettersMat, lettersSide]); right.position.set(GAP, 0, -.7);
   scene.add(left, right);
   // The opening shot frames the whole name: its width, centre and height drive the hero camera.
   const nameL = -GAP - lb.max.x, nameR = GAP + rb.max.x, nameW = nameR - nameL, nameCx = (nameL + nameR) / 2;
@@ -306,9 +309,9 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     if (reflector) reflector.getRenderTarget().setSize(Math.round(w * .4 * renderer.getPixelRatio()), Math.round(h * .4 * renderer.getPixelRatio()));
     // Fit the name to ~90% of the width (wider than the screen on phones), letters in the lower third.
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * camera.aspect;
-    heroDist = (nameW / 2) / (tanH * (camera.aspect < .8 ? 1.3 : camera.aspect < 1.9 ? .8 : .9));
+    heroDist = (nameW / 2) / (tanH * (camera.aspect < .8 ? 1.3 : camera.aspect < 1.9 ? .66 : .72));
     heroCamY = nameH * .5;
-    const mid = nameH * .5, below = camera.aspect < .8 ? .18 : .3;
+    const mid = nameH * .5, below = camera.aspect < .8 ? .18 : .42;
     heroLookY = heroCamY + 20 * Math.tan(Math.atan((mid - heroCamY) / heroDist) + Math.atan(below * tanV));
   }
   new ResizeObserver(resize).observe(canvas); resize();
@@ -339,7 +342,7 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     const day = dayAt(track); mixPalette(day, pal);
     skyU.uTop.value.copy(pal.top); skyU.uHorizon.value.copy(pal.horizon); skyU.uTime.value = time; skyU.uStars.value = pal.stars; skyU.uCloud.value = clamp01(day * 1.4);
     scene.fog.color.copy(pal.fog); floorMat.color.copy(pal.floor); bracketMat.color.copy(pal.bracket);
-    lettersMat.color.copy(pal.letters); wordsMat.color.copy(pal.words);
+    lettersMat.color.copy(pal.letters); lettersSide.color.copy(pal.letters).multiplyScalar(.3); wordsMat.color.copy(pal.words);
     hemi.color.copy(pal.hemiSky); hemi.groundColor.copy(pal.hemiGround); hemi.intensity = pal.hemi; sun.intensity = pal.sun;
     stripMat.color.setRGB(1, .79, .54).multiplyScalar(.55 + pal.strip * .45); haloMat.opacity = .04 + pal.strip * .14;
     renderer.toneMappingExposure = lerp(1.15, 1.02, day);
