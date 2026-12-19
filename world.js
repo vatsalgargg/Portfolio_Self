@@ -326,8 +326,10 @@ export async function createWorld({ canvas, chipsEl, getState, onProgress = () =
     // Narrower than a laptop: centre the name in the free gap between the hero text above and below,
     // shrinking it if the gap is short, so letters never cover text.
     if (camera.aspect < 1.5 && heroFoot) {
-      const top = canvas.getBoundingClientRect().top - scrollY, y = e => e.getBoundingClientRect();
-      const upper = Math.max(...heroTop.map(e => y(e).bottom)) + scrollY - top, lower = y(heroFoot).top + scrollY - top;
+      // Positions relative to the hero's own top: the hero starts at the top of the page, where the
+      // fixed canvas starts, so this is right whatever the current scroll position is.
+      const y = e => e.getBoundingClientRect(), base = y(heroFoot.closest('.hero')).top;
+      const upper = Math.max(...heroTop.map(e => y(e).bottom)) - base, lower = y(heroFoot).top - base;
       const gap = lower - upper;
       if (gap > 30) {
         const shown = w * fit * nameH / nameW, room = gap * (portrait ? .62 : .5);
