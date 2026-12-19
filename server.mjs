@@ -19,7 +19,7 @@ const server = http.createServer(async (req,res) => {
   if (!item) {res.writeHead(404);return res.end('Not found');}
   try {
     const data = await readFile(new URL(item[0], import.meta.url));
-    res.writeHead(200, {'Content-Type':item[1], 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'strict-origin-when-cross-origin', 'Cache-Control':'no-store', 'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});
+    res.writeHead(200, {'Content-Type':item[1], 'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'strict-origin-when-cross-origin', 'Cache-Control':'no-store', 'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"});
     res.end(req.method === 'HEAD' ? undefined : data);
   } catch {res.writeHead(500);res.end('Unable to load file');}
 });

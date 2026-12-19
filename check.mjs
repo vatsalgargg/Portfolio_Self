@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const base = `http://127.0.0.1:${process.env.PORT || 5173}`;
 const home = await fetch(base);
 assert.equal(home.status,200);
-assert.match(home.headers.get('content-security-policy'), /script-src 'self'/);
+assert.match(home.headers.get("content-security-policy"), /script-src 'self'( https:\/\/static\.cloudflareinsights\.com)?;/);
 const html = await home.text();
 const projects = ['InternShield','AuraSniff','Soil Sage','Knowledge Excellence CPAs','First Time Resolver Group','Dr. Vishal Physiotherapy','Gella &amp; Co.','CTF &amp; Pentesting'];
 for (const name of projects) assert(html.includes(`<h3 class="case__title">${name}</h3>`), name);
