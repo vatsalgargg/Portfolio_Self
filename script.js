@@ -115,10 +115,13 @@ const themeMeta = $('meta[name="theme-color"]');
 function update() {
   const y = scrollY, vh = innerHeight, mid = y + vh * .5;
   let active = layout[0];
+  // Read live positions: on phones sections change height after fonts load and when they unpin,
+  // so stored positions can go stale and leave the wrong colour mode on screen.
   for (const b of layout) {
-    const inView = b.top < y + vh * .65 && b.top + b.height > y + vh * .35;
+    const r = b.el.getBoundingClientRect(), top = r.top + y;
+    const inView = top < y + vh * .65 && top + r.height > y + vh * .35;
     b.el.classList.toggle('is-in', inView);
-    if (b.top <= mid) active = b;
+    if (top <= mid) active = b;
   }
   if (active && active.id !== activeId) {
     activeId = active.id;

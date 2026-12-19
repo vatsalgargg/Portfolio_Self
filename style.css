@@ -441,3 +441,11 @@ main{overflow-x:clip}
 }
 /* Mid-size screens: keep the hero badge clear of the vertical progress pill. */
 @media (min-width:901px) and (max-width:1240px){.hero__card{margin-right:2.8rem}}
+
+/* Readable text over the corridor: crisp solid ink, no fuzzy halos; a strong soft white patch behind
+   each block does the separating. Explicit colours (no color-mix) so every browser draws the same. */
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.expertise__title,.entry__big,.entry__title,.expertise__panel h3,.work__title,.entry__meta,.entry__text,.expertise__panel p,.expertise__hint,.card--open .card__kicker,.entry__kind){text-shadow:none}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.entry__big,.entry__title,.expertise__title,.expertise__panel h3){color:#06080c}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.entry__meta,.entry__text,.expertise__panel p,.expertise__hint,.card--open .card__kicker,.entry__kind){color:#0d121b;font-weight:500}
+html:not([data-tone=dark]):not([data-tone=sky]) :is(.entry--open,.card--open,.expertise__head)::before{background:radial-gradient(closest-side,#f4f5f7f7 0%,#f4f5f7e6 62%,#f4f5f700 100%);filter:blur(16px);inset:-10% -12% -10% -14%;border-radius:40%}
+html:not([data-tone=dark]):not([data-tone=sky]) .entry--open .pill{background:#ffffffe6;color:#06080c;border-color:#06080c33}
